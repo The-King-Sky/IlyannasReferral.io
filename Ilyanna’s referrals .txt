@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Meta fallback redirect (change delay seconds if you want) -->
+  <meta http-equiv="refresh" content="7;url=https://example.com">
+  <title>Hey 😊</title>
+  <style>
+    :root{--bg:#1b1330;--accent:#7b3fbf;--muted:#cfc8e8}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg),#0f0c18);color:var(--muted);padding:24px}
+    .card{max-width:520px;width:100%;background:rgba(255,255,255,0.03);border-radius:12px;padding:26px;box-shadow:0 8px 30px rgba(0,0,0,0.6);text-align:center}
+    h1{margin:0 0 8px;font-size:1.5rem;color:var(--accent)}
+    p{margin:0 0 18px;line-height:1.4}
+    .count{font-weight:700;font-size:1.2rem;margin-bottom:12px}
+    .controls{display:flex;gap:8px;justify-content:center}
+    a.button, button{background:var(--accent);border:none;color:white;padding:8px 14px;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:600}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    small{display:block;margin-top:14px;color:#a99fe0}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-live="polite">
+    <h1>Hey — quick note 💬</h1>
+    <p>This is just a little redirect — nothing serious. You’ll be taken somewhere thoughtful/funny in a few seconds.</p>
+
+    <div class="count">Redirecting in <span id="secs">7</span> seconds…</div>
+
+    <div class="controls">
+      <!-- Change href to the destination you want -->
+      <a id="goNow" class="button" href="https://example.com">Go now</a>
+      <button id="cancel" class="secondary" title="Stop the redirect">Stop</button>
+    </div>
+
+    <small>If the page doesn't redirect automatically, click "Go now".</small>
+  </div>
+
+  <script>
+    // ------ CONFIG: change targetURL and delaySeconds as needed ------
+    const targetURL = "https://example.com"; // <-- put the URL you want here
+    let delaySeconds = 7;                      // <-- change delay (seconds)
+    // ---------------------------------------------------------------
+
+    // Update meta refresh (so both meta and JS point to same destination)
+    const meta = document.querySelector('meta[http-equiv="refresh"]');
+    if (meta) meta.setAttribute('content', delaySeconds + ';url=' + targetURL);
+    document.getElementById('goNow').href = targetURL;
+
+    let t = delaySeconds;
+    const secs = document.getElementById('secs');
+    const cancelBtn = document.getElementById('cancel');
+    let canceled = false;
+    const timer = setInterval(() => {
+      t--;
+      if (t >= 0) secs.textContent = t;
+      if (t <= 0 && !canceled) {
+        clearInterval(timer);
+        // double-check and redirect
+        window.location.href = targetURL;
+      }
+    }, 1000);
+
+    cancelBtn.addEventListener('click', () => {
+      canceled = true;
+      clearInterval(timer);
+      secs.textContent = "stopped";
+      cancelBtn.textContent = "Stopped";
+      cancelBtn.disabled = true;
+    });
+
+    // Optional: gentle spoken message (will ask for permission in some browsers)
+    function speak(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          const ut = new SpeechSynthesisUtterance(text);
+          ut.rate = 1;
+          speechSynthesis.cancel();
+          speechSynthesis.speak(ut);
+        }
+      } catch (e) { /* ignore if unsupported */ }
+    }
+
+    // Play only once, and only if page wasn't opened in background
+    window.addEventListener('load', () => {
+      // Short, sweet spoken line — edit as you like (keep it playful)
+      speakspeak("Alright, listen up. This is Mr. Bailey speaking. I am calmly and confidently rejecting all false accusations sent to my desk today. I stand by my actions, my energy, and my entire performance record. If you have concerns, feel free to bring them to me directly instead of sending fake reports. Until then, enjoy this redirect.");
+    }, {once:true});
+  </script>
+</body>
+</html>
